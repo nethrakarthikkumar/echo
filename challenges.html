@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>echo - Challenges</title>
+<link href="https://fonts.googleapis.com/css2?family=Love+Ya+Like+A+Sister&family=Delius+Swash+Caps&display=swap" rel="stylesheet">
+<style>
+  /*
+    IMAGES (same folder as this file):
+      background.png -> purple background with lace and stars
+      button.png     -> gold button frame (used for the top-right name and SUBMIT)
+
+    The challenge buttons are drawn with code (parchment + gold border),
+    so no scroll picture is needed.
+
+    TUNING: change the numbers in the block below to nudge things.
+  */
+
+  :root {
+    --ink: #4a2340;
+
+    /* ===== TUNING ===== */
+    --cats-left: 5vw;     /* how far the categories are from the left edge */
+    --cats-top: 22vh;     /* where the first category starts */
+    --cats-bottom: 3vh;   /* space kept free at the bottom */
+    --btn-h: 7vh;         /* height of each challenge button */
+    --btn-w: 24vh;        /* width of each challenge button */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; overflow: hidden; background: #5d4380; }
+
+  body {
+    position: relative;
+    background: #7b5a9c url('Elements/background.png') center / cover no-repeat;
+    font-family: 'Delius Swash Caps', cursive;
+    color: var(--ink);
+  }
+
+  /* ---------- logo ---------- */
+  .logo {
+    position: absolute;
+    top: 10px; left: 22px;
+    font-family: 'Love Ya Like A Sister', cursive;
+    font-size: clamp(30px, 4vw, 52px);
+    color: #f7e6c4;
+    text-decoration: none;
+    z-index: 10;
+    text-shadow: 2px 2px 0 rgba(90,50,80,.5);
+    transition: transform .3s;
+  }
+  .logo:hover { transform: rotate(-6deg) scale(1.12); }
+
+  /* ---------- user button (top right) ---------- */
+  .user-btn {
+    position: absolute;
+    top: 1.5vh; right: 1.5vw;
+    height: 11vh;
+    width: calc(11vh * 2.6);
+    max-width: 40vw;
+    display: flex; align-items: center; justify-content: center;
+    background: url('Elements/button.png') center / 100% 100% no-repeat;
+    font-family: 'Love Ya Like A Sister', cursive;
+    font-size: calc(11vh * 0.25);
+    color: var(--ink);
+    text-decoration: none;
+    padding: 0 14%;
+    white-space: nowrap;
+    z-index: 10;
+    transition: transform .25s, filter .25s;
+  }
+  .user-btn:hover {
+    transform: translateY(-5px) scale(1.06) rotate(-1.5deg);
+    filter: drop-shadow(0 10px 12px rgba(0,0,0,.4)) brightness(1.08);
+  }
+
+  /* ---------- big title ---------- */
+  .title-wrap {
+    position: absolute;
+    top: 2vh; left: 0; right: 0;
+    display: flex; justify-content: center;
+    pointer-events: none;
+  }
+  .title {
+    display: flex;
+    font-family: 'Love Ya Like A Sister', cursive;
+    font-size: min(9.5vw, 13vh);
+    line-height: 1;
+    color: #3d1a38;
+    pointer-events: auto;
+  }
+  .title span {
+    display: inline-block;
+    transition: transform .35s cubic-bezier(.3,1.2,.5,1), color .35s;
+  }
+  .title span:hover { transform: translateY(-7px) rotate(-2deg) scale(1.03); color: #5d2a52; }
+
+  /* ---------- categories + challenge buttons ---------- */
+  .cats {
+    position: absolute;
+    left: var(--cats-left);
+    top: var(--cats-top);
+    bottom: var(--cats-bottom);
+    width: 90vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+  .cat h2 {
+    font-family: 'Love Ya Like A Sister', cursive;
+    font-weight: 400;
+    font-size: min(5.4vh, 5vw);
+    line-height: 1;
+    color: #3d1a38;
+    margin-bottom: 1vh;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5vh 1.5vw;
+    padding-left: 3vw;
+  }
+  .chal-btn {
+    height: var(--btn-h);
+    min-width: var(--btn-w);
+    flex: none;
+    padding: 0 2vw;
+    cursor: pointer;
+    background: linear-gradient(#fbefd2, #f3dcab);
+    border: 2px solid #c9973f;
+    border-radius: 6px;
+    box-shadow:
+      inset 0 0 0 3px #f7e6c4,
+      inset 0 0 0 4px #c9973f,
+      0 6px 10px rgba(30,10,35,.3);
+    font-family: 'Delius Swash Caps', cursive;
+    font-size: calc(var(--btn-h) * 0.33);
+    color: var(--ink);
+    white-space: nowrap;
+    transition: transform .25s, filter .25s, box-shadow .25s;
+  }
+  .chal-btn:hover {
+    transform: translateY(-5px) scale(1.05) rotate(-1.5deg);
+    filter: brightness(1.05);
+    box-shadow:
+      inset 0 0 0 3px #f7e6c4,
+      inset 0 0 0 4px #c9973f,
+      0 12px 16px rgba(30,10,35,.4),
+      0 0 14px rgba(247,217,160,.7);
+  }
+  .chal-btn.solved::after { content: '  \2713'; color: #2f6b3a; }
+
+  /* ---------- popup card ---------- */
+  .overlay {
+    position: fixed; inset: 0;
+    display: none;
+    align-items: center; justify-content: center;
+    background: rgba(40,15,45,.55);
+    z-index: 30;
+  }
+  .overlay.open { display: flex; }
+
+  .card {
+    position: relative;
+    width: min(88vw, 520px);
+    max-height: 92vh;
+    overflow: auto;
+    padding: 3vh 28px;
+    text-align: center;
+    background: linear-gradient(#fbefd2, #f3dcab);
+    border: 3px solid #c9973f;
+    border-radius: 8px;
+    box-shadow:
+      inset 0 0 0 5px #f7e6c4,
+      inset 0 0 0 6px #c9973f,
+      0 20px 40px rgba(30,10,35,.5);
+  }
+  .close {
+    position: absolute; top: 8px; right: 12px;
+    background: none; border: 0; cursor: pointer;
+    font-family: 'Delius Swash Caps', cursive;
+    font-size: 26px; color: var(--ink);
+    transition: transform .25s, color .25s;
+  }
+  .close:hover { transform: scale(1.2) rotate(8deg); color: #8a2a6a; }
+
+  .card .cat-label {
+    font-size: 15px; letter-spacing: .08em;
+    color: #8a5a7a;
+  }
+  .card h3 {
+    font-family: 'Love Ya Like A Sister', cursive;
+    font-weight: 400;
+    font-size: clamp(30px, 6vh, 48px);
+    color: #3d1a38;
+    margin: .1em 0;
+  }
+  .card .points {
+    font-size: 18px;
+    color: #8a5a2a;
+    margin-bottom: 1.2vh;
+  }
+  .card .desc {
+    font-size: 17px; line-height: 1.35;
+    margin-bottom: 2vh;
+  }
+  .card input {
+    width: 100%;
+    height: 44px;
+    background: rgba(255,255,255,.35);
+    border: 1px solid #5b3a46;
+    border-radius: 2px;
+    padding: 0 .7em;
+    font-family: 'Delius Swash Caps', cursive;
+    font-size: 18px;
+    color: var(--ink);
+    outline: none;
+    transition: background .25s, box-shadow .25s;
+  }
+  .card input:focus {
+    background: rgba(255,255,255,.7);
+    box-shadow: 0 0 0 2px rgba(214,150,185,.7);
+  }
+  .submit-btn {
+    margin-top: 1.5vh;
+    height: 70px;
+    width: 182px;
+    border: 0; cursor: pointer;
+    background: url('Elements/button.png') center / 100% 100% no-repeat;
+    font-family: 'Love Ya Like A Sister', cursive;
+    font-size: 20px;
+    color: var(--ink);
+    padding: 0 14%;
+    white-space: nowrap;
+    transition: transform .25s, filter .25s;
+  }
+  .submit-btn:hover {
+    transform: translateY(-4px) scale(1.06) rotate(-1.5deg);
+    filter: drop-shadow(0 10px 12px rgba(0,0,0,.4)) brightness(1.08);
+  }
+  .flag-msg {
+    min-height: 1.4em;
+    margin-top: .5vh;
+    font-size: 16px;
+    color: #8a2a3f;
+  }
+  .note {
+    margin-top: 1vh;
+    font-size: 12px;
+    color: #8a5a7a;
+  }
+
+  /* ---------- fairy dust ---------- */
+  #dust {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 40;
+  }
+</style>
+</head>
+<body>
+
+<a class="logo" href="index.html">echo</a>
+
+<!-- placeholder name: change "User1" when real logins exist -->
+<a class="user-btn" href="login.html" id="userBtn">User1</a>
+
+<div class="title-wrap">
+  <h1 class="title" aria-label="Challenges"><span>C</span><span>H</span><span>A</span><span>L</span><span>L</span><span>E</span><span>N</span><span>G</span><span>E</span><span>S</span></h1>
+</div>
+
+<main class="cats" id="cats"></main>
+
+<!-- popup -->
+<div class="overlay" id="overlay">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="cName">
+    <button class="close" id="closeBtn" type="button" aria-label="Close">&#10005;</button>
+    <p class="cat-label" id="cCat"></p>
+    <h3 id="cName"></h3>
+    <p class="points" id="cPoints"></p>
+    <p class="desc" id="cDesc"></p>
+    <form id="flagForm" novalidate autocomplete="off">
+      <input type="text" id="flagInput" placeholder="echo{...}" aria-label="Your flag">
+      <button class="submit-btn" type="submit">SUBMIT</button>
+    </form>
+    <p class="flag-msg" id="flagMsg" role="status"></p>
+    <p class="note">Demo only: answers are placeholders and are checked in the browser.</p>
+  </div>
+</div>
+
+<canvas id="dust"></canvas>
+
+<script>
+  /* ---------- the challenges (PLACEHOLDERS: replace with your real ones) ----------
+     To add a challenge, copy one { ... } line and change it.
+     name   = text on the button
+     points = number shown in the popup
+     desc   = the story or question
+     flag   = the correct answer (anyone can read it by viewing the page source,
+              so real checking needs a server later)                              */
+  const categories = [
+    {
+      title: 'OSINT',
+      challenges: [
+        { name: 'TheMoon', points: 100, desc: 'PLACEHOLDER: the real description will go here.', flag: 'echo{placeholder_osint}' }
+      ]
+    },
+    {
+      title: 'WEB- EXPLO',
+      challenges: [
+        { name: 'Web-Inspection', points: 100, desc: 'PLACEHOLDER: the real description will go here.', flag: 'echo{placeholder_web}' }
+      ]
+    },
+    {
+      title: 'CRYPTO',
+      challenges: [
+        { name: 'Secret Message', points: 100, desc: 'PLACEHOLDER: the real description will go here.', flag: 'echo{placeholder_crypto}' }
+      ]
+    }
+  ];
+
+  /* ---------- build the page from the list above ---------- */
+  const catsEl = document.getElementById('cats');
+  const overlay = document.getElementById('overlay');
+  const flagForm = document.getElementById('flagForm');
+  const flagInput = document.getElementById('flagInput');
+  const flagMsg = document.getElementById('flagMsg');
+  let current = null;       // the challenge that is open
+  let currentBtn = null;    // its button
+
+  categories.forEach((cat) => {
+    const section = document.createElement('section');
+    section.className = 'cat';
+    const h2 = document.createElement('h2');
+    h2.textContent = cat.title;
+    const row = document.createElement('div');
+    row.className = 'row';
+
+    cat.challenges.forEach((ch) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chal-btn';
+      b.textContent = ch.name;
+      b.addEventListener('click', () => openCard(cat, ch, b));
+      row.appendChild(b);
+    });
+
+    section.appendChild(h2);
+    section.appendChild(row);
+    catsEl.appendChild(section);
+  });
+
+  /* ---------- popup open / close ---------- */
+  function openCard(cat, ch, btn) {
+    current = ch;
+    currentBtn = btn;
+    document.getElementById('cCat').textContent = cat.title;
+    document.getElementById('cName').textContent = ch.name;
+    document.getElementById('cPoints').textContent = ch.points + ' points';
+    document.getElementById('cDesc').textContent = ch.desc;
+    flagInput.value = '';
+    flagMsg.textContent = '';
+    overlay.classList.add('open');
+    flagInput.focus();
+  }
+  function closeCard() {
+    overlay.classList.remove('open');
+    current = null;
+    currentBtn = null;
+  }
+  document.getElementById('closeBtn').addEventListener('click', closeCard);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeCard(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
+
+  /* ---------- flag check (in the browser only, for the demo) ---------- */
+  flagForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!current) return;
+    const typed = flagInput.value.trim();
+    if (!typed) { flagMsg.style.color = '#8a2a3f'; flagMsg.textContent = 'Please type a flag first.'; return; }
+    if (typed === current.flag) {
+      flagMsg.style.color = '#2f6b3a';
+      flagMsg.textContent = 'Correct! +' + current.points + ' points';
+      if (currentBtn) currentBtn.classList.add('solved');
+    } else {
+      flagMsg.style.color = '#8a2a3f';
+      flagMsg.textContent = 'Not quite. Try again!';
+    }
+  });
+
+  /* ---------- fairy dust trail ---------- */
+  const canvas = document.getElementById('dust');
+  const ctx = canvas.getContext('2d');
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const pinks = ['#ffd6e7', '#ffc2da', '#ffe3ef', '#ffb3d1', '#fff0f6'];
+  const sparks = [];
+  let lastX = null, lastY = null;
+
+  function spawn(x, y) {
+    sparks.push({
+      x: x + (Math.random() - 0.5) * 14,
+      y: y + (Math.random() - 0.5) * 14,
+      vx: (Math.random() - 0.5) * 0.7,
+      vy: Math.random() * 0.6 + 0.15,
+      size: Math.random() * 3.2 + 1.6,
+      life: 1,
+      decay: Math.random() * 0.012 + 0.012,
+      color: pinks[Math.floor(Math.random() * pinks.length)],
+      twinkle: Math.random() * Math.PI * 2,
+      star: Math.random() < 0.55
+    });
+  }
+
+  document.addEventListener('mousemove', (e) => {
+    if (lastX !== null) {
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      const n = Math.min(4, Math.ceil(Math.hypot(dx, dy) / 14));
+      for (let i = 0; i < n; i++) {
+        const t = Math.random();
+        spawn(lastX + dx * t, lastY + dy * t);
+      }
+    }
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  document.addEventListener('mouseleave', () => { lastX = lastY = null; });
+
+  function drawStar(x, y, r) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y);
+    ctx.quadraticCurveTo(x, y, x, y - r);
+    ctx.fill();
+  }
+
+  function dustLoop() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.008;
+      p.life -= p.decay;
+      p.twinkle += 0.3;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life) * (0.65 + 0.35 * Math.sin(p.twinkle));
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = '#ff9fc6';
+      ctx.shadowBlur = 8;
+      if (p.star) drawStar(p.x, p.y, p.size * 1.8);
+      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.6, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(dustLoop);
+  }
+  dustLoop();
+</script>
+</body>
+</html>

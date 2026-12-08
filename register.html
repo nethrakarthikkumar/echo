@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>echo - Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Love+Ya+Like+A+Sister&family=Delius+Swash+Caps&display=swap" rel="stylesheet">
+<style>
+  /*
+    IMAGES (same folder as this file):
+      background.png -> purple background with lace and stars 
+      button.png     -> gold button frame
+      book.png       -> the open book picture
+
+    If the writing does not line up with the pages of your book picture,
+    change the numbers in the "TUNING" block below.
+  */
+
+  :root {
+    --ratio: 1.5;                                  /* book.png width / height (set automatically) */
+    --bw: min(84vw, calc(58vh * var(--ratio)));    /* width of the book on screen: raise 58 for a bigger book */
+    --ink: #4a2340;
+
+    /* ===== TUNING: where the writing sits on each page (% of one page) ===== */
+    --lp-top: 15%;   --lp-bottom: 17%;  --lp-left: 35%;  --lp-right: 10%;    /* left page: the form */
+    --rp-top: 12%;   --rp-bottom: 12%;  --rp-left: 8%;   --rp-right: 27%;   /* right page: login note */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; overflow: hidden; background: #5d4380; }
+
+  body {
+    position: relative;
+    background: #7b5a9c url('Elements/background.png') center / cover no-repeat;
+    font-family: 'Delius Swash Caps', cursive;
+    color: var(--ink);
+  }
+
+  /* ---------- logo ---------- */
+  .logo {
+    position: absolute;
+    top: 10px; left: 22px;
+    font-family: 'Love Ya Like A Sister', cursive;
+    font-size: clamp(30px, 4vw, 52px);
+    color: #f7e6c4;
+    text-decoration: none;
+    z-index: 10;
+    text-shadow: 2px 2px 0 rgba(90,50,80,.5);
+    transition: transform .3s;
+  }
+  .logo:hover { transform: rotate(-6deg) scale(1.12); }
+
+  /* ---------- layout: title, book, button all fit on one screen ---------- */
+  .page {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5vh;
+    padding-top: 2vh;
+  }
+
+  .title {
+    display: flex;
+    font-family: 'Love Ya Like A Sister', cursive;
+    font-size: min(10.5vw, 13vh);
+    line-height: 1;
+    color: #3d1a38;
+  }
+  .title span {
+    display: inline-block;
+    transition: transform .35s cubic-bezier(.3,1.2,.5,1), color .35s;
+  }
+  .title span:hover { transform: translateY(-7px) rotate(-2deg) scale(1.03); color: #5d2a52; }
+
+  /* ---------- the book ---------- */
+  .book {
+    position: relative;
+    width: var(--bw);
+    height: calc(var(--bw) / var(--ratio));
+    flex: none;
+    background: url('Elements/book.png') center / 100% 100% no-repeat;
+    --rx: 0deg; --ry: 0deg; --lift: 1;
+    transform: perspective(1400px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--lift));
+    transition: transform .6s cubic-bezier(.2,.8,.2,1), filter .6s;
+    filter: drop-shadow(0 1.2vh 1.6vh rgba(40,15,45,.3));
+    will-change: transform;
+  }
+  .book.hovering {
+    transition: transform .12s ease-out, filter .4s;
+    filter: drop-shadow(0 2.4vh 3vh rgba(40,15,45,.45));
+  }
+
+  /* left page: the form (a page is half the book, so the % are halved) */
+  .form {
+    position: absolute;
+    top: var(--lp-top);
+    bottom: var(--lp-bottom);
+    left: calc(var(--lp-left) / 2);
+    width: calc((100% - var(--lp-left) - var(--lp-right)) / 2);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .form label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .25em;
+    font-size: calc(var(--bw) * 0.029);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .form input {
+    width: 100%;
+    height: calc(var(--bw) * 0.046);
+    background: rgba(255,255,255,.14);
+    border: 1px solid #5b3a46;
+    border-radius: 2px;
+    padding: 0 .6em;
+    font-family: 'Delius Swash Caps', cursive;
+    font-size: calc(var(--bw) * 0.025);
+    color: var(--ink);
+    outline: none;
+    transition: background .25s, box-shadow .25s;
+  }
+  .form input:focus {
+    background: rgba(255,255,255,.45);
+    box-shadow: 0 0 0 2px rgba(214,150,185,.7);
+  }
+  .msg {
+    position: absolute;
+    left: -12%; right: -12%; bottom: -12%;
+    text-align: center;
+    font-size: calc(var(--bw) * 0.02);
+    color: #8a2a3f;
+    min-height: 1.2em;
+  }
+
+  /* right page: login note */
+  .login-note {
+    position: absolute;
+    top: var(--rp-top);
+    bottom: var(--rp-bottom);
+    left: calc(50% + var(--rp-left) / 2);
+    width: calc((100% - var(--rp-left) - var(--rp-right)) / 2);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 1.2em;
+    font-size: calc(var(--bw) * 0.032);
+    text-align: center;
+  }
+  .login-link {
+    color: var(--ink);
+    text-decoration: underline;
+    font-size: 1.15em;
+    transition: transform .25s, color .25s;
+  }
+  .login-link:hover { transform: scale(1.12) rotate(-2deg); color: #8a2a6a; }
+
+  /* ---------- register button ---------- */
+  .reg-btn {
+    height: 15vh;
+    width: calc(15vh * 2.6);
+    max-width: 70vw;
+    flex: none;
+    display: flex; align-items: center; justify-content: center;
+    background: url('Elements/button.png') center / 100% 100% no-repeat;
+    border: 0;
+    cursor: pointer;
+    font-family: 'Love Ya Like A Sister', cursive;
+    font-size: calc(15vh * 0.27);
+    letter-spacing: .03em;
+    color: var(--ink);
+    padding: 0 14%;
+    white-space: nowrap;
+    transition: transform .25s, filter .25s;
+  }
+  .reg-btn:hover {
+    transform: translateY(-5px) scale(1.06) rotate(-1.5deg);
+    filter: drop-shadow(0 10px 12px rgba(0,0,0,.4)) brightness(1.08);
+  }
+
+  /* ---------- fairy dust ---------- */
+  #dust {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+</style>
+</head>
+<body>
+
+<a class="logo" href="index.html">echo</a>
+
+<main class="page">
+  <h1 class="title" aria-label="Register"><span>R</span><span>E</span><span>G</span><span>I</span><span>S</span><span>T</span><span>E</span><span>R</span></h1>
+
+  <div class="book">
+    <!-- left page: the form -->
+    <form class="form" id="regForm" novalidate autocomplete="on">
+      <label>Username
+        <input type="text" name="username" autocomplete="username" required>
+      </label>
+      <label>Email
+        <input type="email" name="email" autocomplete="email" required>
+      </label>
+      <label>Password
+        <input type="password" name="password" autocomplete="new-password" required>
+      </label>
+      <label>Password - Again
+        <input type="password" name="password2" autocomplete="new-password" required>
+      </label>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+
+    <!-- right page: login note -->
+    <div class="login-note">
+      <p>Already have an account?</p>
+      <a class="login-link" href="login.html">LOGIN!</a>
+    </div>
+  </div>
+
+  <button class="reg-btn" type="submit" form="regForm">REGISTER</button>
+</main>
+
+<canvas id="dust"></canvas>
+
+<script>
+  /* ---------- read the shape of book.png so everything lines up ---------- */
+  (function () {
+    const im = new Image();
+    im.onload = () => {
+      if (im.naturalWidth && im.naturalHeight) {
+        document.documentElement.style.setProperty('--ratio', im.naturalWidth / im.naturalHeight);
+      }
+    };
+    im.src = 'Elements/book.png';
+  })();
+
+  /* ---------- book: small tilt and lift while the mouse is over it ---------- */
+  const book = document.querySelector('.book');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calm) {
+    book.addEventListener('mousemove', (e) => {
+      const r = book.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width  - 0.5;   // -0.5 .. 0.5
+      const y = (e.clientY - r.top)  / r.height - 0.5;
+      book.classList.add('hovering');
+      book.style.setProperty('--ry', (x * 6) + 'deg');
+      book.style.setProperty('--rx', (-y * 5) + 'deg');
+      book.style.setProperty('--lift', 1.02);
+    });
+    book.addEventListener('mouseleave', () => {
+      book.classList.remove('hovering');
+      book.style.setProperty('--ry', '0deg');
+      book.style.setProperty('--rx', '0deg');
+      book.style.setProperty('--lift', 1);
+    });
+  }
+
+  /* ---------- form check (nothing is saved anywhere yet) ---------- */
+  const form = document.getElementById('regForm');
+  const msg = document.getElementById('msg');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(form);
+    const user = (d.get('username') || '').trim();
+    const email = (d.get('email') || '').trim();
+    const pw = d.get('password') || '';
+    const pw2 = d.get('password2') || '';
+    msg.style.color = '#8a2a3f';
+    if (!user)                         { msg.textContent = 'Please choose a username.'; return; }
+    if (!/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = 'That email does not look right.'; return; }
+    if (pw.length < 6)                 { msg.textContent = 'Password needs at least 6 characters.'; return; }
+    if (pw !== pw2)                    { msg.textContent = 'The two passwords do not match.'; return; }
+    msg.style.color = '#2f6b3a';
+    msg.textContent = 'Welcome to echo, ' + user + '!';
+  });
+
+  /* ---------- fairy dust trail ---------- */
+  const canvas = document.getElementById('dust');
+  const ctx = canvas.getContext('2d');
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const pinks = ['#ffd6e7', '#ffc2da', '#ffe3ef', '#ffb3d1', '#fff0f6'];
+  const sparks = [];
+  let lastX = null, lastY = null;
+
+  function spawn(x, y) {
+    sparks.push({
+      x: x + (Math.random() - 0.5) * 14,
+      y: y + (Math.random() - 0.5) * 14,
+      vx: (Math.random() - 0.5) * 0.7,
+      vy: Math.random() * 0.6 + 0.15,
+      size: Math.random() * 3.2 + 1.6,
+      life: 1,
+      decay: Math.random() * 0.012 + 0.012,
+      color: pinks[Math.floor(Math.random() * pinks.length)],
+      twinkle: Math.random() * Math.PI * 2,
+      star: Math.random() < 0.55
+    });
+  }
+
+  document.addEventListener('mousemove', (e) => {
+    if (lastX !== null) {
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      const n = Math.min(4, Math.ceil(Math.hypot(dx, dy) / 14));
+      for (let i = 0; i < n; i++) {
+        const t = Math.random();
+        spawn(lastX + dx * t, lastY + dy * t);
+      }
+    }
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  document.addEventListener('mouseleave', () => { lastX = lastY = null; });
+
+  function drawStar(x, y, r) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y);
+    ctx.quadraticCurveTo(x, y, x, y - r);
+    ctx.fill();
+  }
+
+  function dustLoop() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.008;
+      p.life -= p.decay;
+      p.twinkle += 0.3;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life) * (0.65 + 0.35 * Math.sin(p.twinkle));
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = '#ff9fc6';
+      ctx.shadowBlur = 8;
+      if (p.star) drawStar(p.x, p.y, p.size * 1.8);
+      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.6, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(dustLoop);
+  }
+  dustLoop();
+</script>
+</body>
+</html>

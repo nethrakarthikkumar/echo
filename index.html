@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>echo - Capture the Flag</title>
+<link href="https://fonts.googleapis.com/css2?family=Love+Ya+Like+A+Sister&family=Lexend+Zetta:wght@400;600&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /*
+    IMAGES: put these 4 files in the SAME folder as this index.html
+      background.png -> the purple background with lace and stars
+      castle.png     -> the castle on the rock
+      bubble.png     -> the speech bubble
+      button.png     -> the gold button frame
+  */
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; overflow: hidden; background: #5d4380; }
+
+  .scene {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #7b5a9c;
+  }
+
+  /* the background image: a bit bigger than the screen so it can slide */
+  .bg {
+    position: absolute;
+    inset: -4%;
+    background: url('Elements/background.png') center / cover no-repeat;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  /* small "echo" logo, top-left */
+  .logo {
+    position: absolute;
+    top: 10px; left: 22px;
+    font-family: 'Love Ya Like A Sister', cursive;
+    font-size: clamp(30px, 4vw, 48px);
+    color: #f7e6c4;
+    text-decoration: none;
+    z-index: 10;
+    text-shadow: 2px 2px 0 rgba(90,50,80,.5);
+    transition: transform .3s;
+  }
+  .logo:hover { transform: rotate(-6deg) scale(1.12); }
+
+  /* nav with the gold frame image */
+  nav {
+    position: absolute;
+    top: 8px; right: 18px;
+    display: flex; gap: 4px;
+    z-index: 10;
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(150px, 24vw, 340px);
+    height: clamp(60px, 9.5vw, 130px);
+    padding: 0 16%;
+    white-space: nowrap;
+    background: url('Elements/button.png') center / 100% 100% no-repeat;
+    font-family: 'Cinzel', serif;
+    font-weight: 500;
+    font-size: clamp(8px, 1.15vw, 17px);
+    letter-spacing: 1px;
+    text-decoration: none;
+    color: #3d2a22;
+    transition: transform .25s, filter .25s;
+    will-change: transform;
+  }
+  nav a:hover {
+    transform: translateY(-5px) scale(1.08) rotate(-2deg);
+    filter: drop-shadow(0 10px 12px rgba(0,0,0,.4)) brightness(1.08);
+  }
+
+  /* big title */
+  .title-wrap {
+    position: absolute;
+    left: 4%; top: 21%;
+    z-index: 5;
+  }
+  .title {
+    display: flex;
+    font-family: 'Love Ya Like A Sister', cursive;
+    font-size: clamp(100px, 27vw, 400px);
+    line-height: .95;
+    color: #4a2a35;
+    cursor: default;
+  }
+  .title span {
+    display: inline-block;
+    transition: transform .35s cubic-bezier(.3,1.2,.5,1), text-shadow .35s, color .35s;
+  }
+  .title span:hover {
+    transform: translateY(-7px) rotate(-2deg) scale(1.03);
+    color: #6b3a4e;
+    text-shadow:
+      5px 5px 0 rgba(247,217,160,.4),
+      10px 10px 0 rgba(247,217,160,.2);
+  }
+  .subtitle {
+    margin: 0;
+    font-family: 'Lexend Zetta', sans-serif;
+    font-weight: 400;
+    font-size: clamp(14px, 3vw, 42px);
+    letter-spacing: .1em;
+    padding-left: .1em;
+    color: #f7d9a0;
+    transition: letter-spacing .5s, color .5s;
+  }
+  .title-wrap:hover .subtitle { letter-spacing: .2em; color: #fff0c9; }
+
+  .sub-group {
+    display: grid;
+    justify-items: center;      /* centres the subtitle and the quote on each other */
+    width: max-content;
+    margin-left: 9vw;
+    text-align: center;
+  }
+
+
+  /* castle */
+  .castle-wrap {
+    position: absolute;
+    --w: min(48vw, 70vh);
+    width: var(--w);
+    right: calc(var(--w) * -0.4);
+    bottom: calc(var(--w) * -0.13);
+    z-index: 4;
+  }
+  .castle {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform-origin: 50% 100%;
+    transition: transform .6s cubic-bezier(.3,1.6,.5,1);
+  }
+  .castle-wrap:hover .castle { transform: rotate(-2deg) scale(1.03); }
+
+  /* clouds behind the castle */
+  .clouds {
+    position: absolute;
+    left: -22%; top: 9%;
+    width: 98%;
+    height: auto;
+    z-index: 0;
+    animation: drift 10s ease-in-out infinite alternate;
+    transition: transform .6s;
+  }
+  .castle-wrap:hover .clouds { transform: translateX(-14px) scale(1.04); }
+  @keyframes drift {
+    from { margin-left: -12px; }
+    to   { margin-left: 16px; }
+  }
+  .castle, .bubble { position: relative; }
+  .bubble { position: absolute; }
+  .castle { z-index: 1; }
+
+  .bubble {
+    position: absolute;
+    left: 25%; top: 40%;
+    width: 24%;
+    z-index: 3;
+    height: auto;
+    transform-origin: 90% 100%;
+    transition: transform .35s cubic-bezier(.3,2,.5,1);
+    pointer-events: auto;
+  }
+  .bubble:hover { transform: scale(1.12) rotate(-4deg); }
+
+  /* fairy dust canvas */
+  #dust {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  /* soft light that follows the mouse */
+  .glow {
+    position: absolute;
+    width: 380px; height: 380px;
+    margin: -190px 0 0 -190px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,235,200,.3), transparent 65%);
+    pointer-events: none;
+    z-index: 3;
+    left: 50%; top: 50%;
+    mix-blend-mode: screen;
+  }
+</style>
+</head>
+<body>
+<div class="scene" id="scene">
+
+  <div class="bg" data-depth="14"></div>
+
+  <div class="glow" id="glow"></div>
+  <canvas id="dust"></canvas>
+
+  <a class="logo" href="#">echo</a>
+
+  <nav>
+    <a href="#scoreboard">SCOREBOARD</a>
+    <a href="challenges.html">CHALLENGES</a>
+    <a href="register.html">REGISTER/LOGIN</a>
+  </nav>
+
+  <div class="title-wrap" data-depth="-18">
+    <div class="title" aria-label="echo">
+      <span>e</span><span>c</span><span>h</span><span>o</span>
+    </div>
+    <div class="sub-group">
+      <div class="subtitle">CAPTURE THE FLAG</div>
+    </div>
+  </div>
+
+  <div class="castle-wrap" data-depth="34">
+    <img class="clouds" src="Elements/cloud.png" alt="">
+    <img class="castle" src="Elements/castle.png" alt="Castle on a rock">
+    <img class="bubble" src="Elements/bubble.png" alt="The whole universe is completely insane!">
+  </div>
+</div>
+
+<script>
+  const scene = document.getElementById('scene');
+  const glow = document.getElementById('glow');
+  const movers = document.querySelectorAll('[data-depth]');
+
+  let tx = 0, ty = 0, cx = 0, cy = 0;
+  let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+  let gx = mouseX, gy = mouseY;
+
+  scene.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    tx = (e.clientX / window.innerWidth - 0.5) * 2;
+    ty = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  scene.addEventListener('mouseleave', () => { tx = 0; ty = 0; });
+
+  function animate() {
+    cx += (tx - cx) * 0.07;
+    cy += (ty - cy) * 0.07;
+    gx += (mouseX - gx) * 0.12;
+    gy += (mouseY - gy) * 0.12;
+
+    movers.forEach((el) => {
+      const d = parseFloat(el.dataset.depth);
+      el.style.transform = `translate(${-cx * d}px, ${-cy * d}px)`;
+    });
+
+    glow.style.left = gx + 'px';
+    glow.style.top = gy + 'px';
+
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  /* ---------- fairy dust trail ---------- */
+  const canvas = document.getElementById('dust');
+  const ctx = canvas.getContext('2d');
+  let dpr = window.devicePixelRatio || 1;
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const pinks = ['#ffd6e7', '#ffc2da', '#ffe3ef', '#ffb3d1', '#fff0f6'];
+  const sparks = [];
+  let lastX = null, lastY = null;
+
+  function spawn(x, y) {
+    sparks.push({
+      x: x + (Math.random() - 0.5) * 14,
+      y: y + (Math.random() - 0.5) * 14,
+      vx: (Math.random() - 0.5) * 0.7,
+      vy: Math.random() * 0.6 + 0.15,       // drifts gently down
+      size: Math.random() * 3.2 + 1.6,
+      life: 1,
+      decay: Math.random() * 0.012 + 0.012,
+      color: pinks[Math.floor(Math.random() * pinks.length)],
+      twinkle: Math.random() * Math.PI * 2,
+      star: Math.random() < 0.55
+    });
+  }
+
+  scene.addEventListener('mousemove', (e) => {
+    if (lastX !== null) {
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      const dist = Math.hypot(dx, dy);
+      // a few sparkles along the path, more if the mouse moves fast
+      const n = Math.min(4, Math.ceil(dist / 14));
+      for (let i = 0; i < n; i++) {
+        const t = Math.random();
+        spawn(lastX + dx * t, lastY + dy * t);
+      }
+    }
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  scene.addEventListener('mouseleave', () => { lastX = lastY = null; });
+
+  function drawStar(x, y, r) {
+    // little four-point sparkle
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y);
+    ctx.quadraticCurveTo(x, y, x, y - r);
+    ctx.fill();
+  }
+
+  function dustLoop() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.008;
+      p.life -= p.decay;
+      p.twinkle += 0.3;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+
+      const flicker = 0.65 + 0.35 * Math.sin(p.twinkle);
+      ctx.globalAlpha = Math.max(0, p.life) * flicker;
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = '#ff9fc6';
+      ctx.shadowBlur = 8;
+
+      if (p.star) {
+        drawStar(p.x, p.y, p.size * 1.8);
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(dustLoop);
+  }
+  dustLoop();
+</script>
+</body>
+</html>
